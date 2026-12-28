@@ -1,22 +1,50 @@
-# Depuis le dossier du projet
-COMPOSE="docker compose -f docker-compose.prod.yml --env-file .env.prod"
+#!/usr/bin/env bash
+set -euo pipefail
 
-# 1) Rebuild (image web)
-$COMPOSE build web
+cd "$(dirname "$(realpath "$0")")"
 
-# 2) (ré)appliquer les droits host (idempotent)
-$COMPOSE run --rm init-fs
+COMPOSE=(
+    docker compose
+    -f docker-compose.prod.yml
+    --env-file .env.prod
+)
 
-# 3) Publier/maj tes PDFs
-python3 scripts/dev_publish_symlinks.py \
-  --src "/home/pierre/workspace/enseignement-lycee" \
-  --dst "/var/www/pierreandrieu/media/documents" \
-  --mode copy --prune
+# Vérification de la branche et de la propreté du dépôt
+if [[ "$(git branch --show-current)" != "master" ]]; then
+    echo "Erreur : le dépôt doit être sur master."
+    exit 1
+fi
 
-# 4) Redéployer
-$COMPOSE up -d
+if [[ -n "$(git status --porcelain)" ]]; then
+    echo "Erreur : le dépôt contient des modifications locales."
+    git status --short
+    exit 1
+fi
 
-# 5) Sanity check
-$COMPOSE ps
-$COMPOSE logs --tail=50 web
+# Récupération du code depuis GitHub
+echo "Mise à jour du dépôt..."
+git pull --ff-only origin master
 
+# Construction des images
+echo "Construction des images Docker..."
+"${COMPOSE[@]}" build web worker
+
+# Redéploiement des services applicatifs
+echo "Redéploiement..."
+"${COMPOSE[@]}" up -d \
+    --no-deps \
+    --no-build \
+    --wait \
+    --wait-timeout 120 \
+    web worker
+
+# Vérifications finales
+"${COMPOSE[@]}" ps
+
+curl -fsS --max-time 10 https://pierreandrieu.fr/healthz
+
+"${COMPOSE[@]}" logs --tail=20 web worker
+
+echo
+echo "Déploiement terminé."
+git log -1 --oneline
