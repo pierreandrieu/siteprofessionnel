@@ -1,5 +1,7 @@
 # comments in French
 from __future__ import annotations
+from django.templatetags.static import static
+from django.views.generic import RedirectView
 
 from django.conf import settings
 from django.conf.urls.static import static
@@ -34,6 +36,13 @@ urlpatterns = [
     ),
     path("healthz", healthz),
     path("importmap.json", importmap_view, name="importmap"),
+    path(
+        "favicon.ico",
+        RedirectView.as_view(
+            url=static("favicon.ico"),
+            permanent=True
+        ),
+    ),
 
 ]
 

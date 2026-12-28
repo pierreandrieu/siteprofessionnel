@@ -1,31 +1,32 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Un cookie à la loupe</title>
-  <link rel="stylesheet" href="{% static 'iai/tp_cookie.css' %}">
-</head>
-<body>
-  <main>
-    <h1>Un cookie à la loupe</h1>
-    <div class="compteur">
-      <span id="nombre">—</span>
-      Nombre de chargements mémorisés
-    </div>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Un cookie à la loupe</title>
+        <link rel="stylesheet" href="{% static 'iai/tp_cookie.css' %}">
+        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    </head>
+    <body>
+        <main>
+            <h1>Un cookie à la loupe</h1>
+            <div class="compteur">
+                <span id="nombre">—</span>
+                Nombre de chargements mémorisés
+            </div>
 
-    <h2>Contenu du cookie</h2>
-    <pre id="contenu">—</pre>
+            <h2>Contenu du cookie</h2>
+            <pre id="contenu">—</pre>
 
-    <p><small>Ce cookie pédagogique mémorise uniquement le nombre de chargements de cette page.
-      Il expire 24 h après sa dernière mise à jour. Vous pouvez le supprimer à tout moment.</small></p>
-    <button id="demarrer" type="button">Démarrer l’expérience</button>
-    <button id="recharger" type="button" hidden>Recharger la page</button>
-    <button id="effacer" type="button" class="secondaire">Effacer le cookie</button>
-    <p id="etat" role="status"></p>
-  </main>
+            <p><small>Ce cookie pédagogique mémorise uniquement le nombre de chargements de cette page.
+              Il expire 24 h après sa dernière mise à jour. Vous pouvez le supprimer à tout moment.</small></p>
+            <button id="demarrer" type="button">Démarrer l’expérience</button>
+            <button id="recharger" type="button" hidden>Recharger la page</button>
+            <button id="effacer" type="button" class="secondaire">Effacer le cookie</button>
+            <p id="etat" role="status"></p>
+        </main>
 
-  <script src="{% static 'iai/tp_cookie.js' %}" defer></script>
-</body>
+        <script src="{% static 'iai/tp_cookie.js' %}" defer></script>
+    </body>
 </html>
