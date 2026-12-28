@@ -1,11 +1,11 @@
-from .base import *
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Load .env.dev into process env for local development only.
-load_dotenv(Path(BASE_DIR) / ".env.dev")
+# Chargement des variables d'environnement avant les paramètres communs
+load_dotenv(Path(__file__).resolve().parents[2] / ".env.dev")
 
+from .base import *
 
 DEBUG = True
 ALLOWED_HOSTS = []

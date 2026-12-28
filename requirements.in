@@ -1,16 +1,29 @@
-pip-tools
-django
-gunicorn
-psycopg[binary]
-python-dotenv
-pytest
-pytest-django
-markdown
-clingo
-celery[redis]
-redis
-cairosvg
-django-redis
-ortools
-whitenoise
-django-csp
+# Outils de gestion des dépendances
+pip-tools>=7.6.2,<8
+
+# Django et serveur web
+django>=5.2.8,<5.3
+gunicorn>=23,<24
+whitenoise>=6.9,<7
+django-csp>=4,<5
+
+# Base de données et configuration
+psycopg[binary]>=3.3,<4
+python-dotenv>=1.1,<2
+
+# Tâches asynchrones et cache
+celery[redis]>=5.6,<6
+redis>=5.2,<6
+django-redis>=6,<7
+
+# Solveurs de contraintes
+clingo>=5.8.2,<6
+ortools>=9.15,<10
+
+# Traitement des documents et des images
+markdown>=3.8,<4
+cairosvg>=2.8,<3
+
+# Tests
+pytest>=8.4,<9
+pytest-django>=4.11,<5

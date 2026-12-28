@@ -218,12 +218,7 @@ def _make_solver(options: Dict[str, Any]) -> Tuple[Optional[object], Optional[st
             return slv, None
 
         # ---------- Solveur ASP (comportement historique grille) ----------
-        try:
-            from plandeclasse.solveurs.asp import SolveurASP  # type: ignore
-        except Exception as e:
-            return None, f"Impossible d'importer SolveurASP: {e}"
-
-        slv = SolveurASP()
+        slv = SolveurClingo()
         return slv, None
 
     except Exception as e:

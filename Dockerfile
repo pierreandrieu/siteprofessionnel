@@ -1,5 +1,8 @@
+ARG VERSION_PYTHON=3.14-slim
+
 # Builder stage: install dependencies into a relocatable prefix.
-FROM python:3.12-slim AS builder
+FROM python:${VERSION_PYTHON} AS builder
+# Builder stage: install dependencies into a relocatable prefix.
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends build-essential \
@@ -8,7 +11,7 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && pip install --prefix=/install -r requirements.txt
 
 # Runtime stage: minimal image with non-root user.
-FROM python:3.12-slim AS runtime
+FROM python:${VERSION_PYTHON} AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 
