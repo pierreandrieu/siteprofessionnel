@@ -25,6 +25,7 @@ urlpatterns = [
     path("cours/", include(("cours.urls", "cours"), namespace="cours")),
 
     path("plandeclasse/", include(("plandeclasse.urls", "plandeclasse"), namespace="plandeclasse")),
+    path("iai/", include("iai.urls")),
 
     path(
         "robots.txt",

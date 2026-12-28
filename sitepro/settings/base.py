@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "pages",
     "cours",
     "plandeclasse",
+    "iai",
     "csp"
 ]
 
