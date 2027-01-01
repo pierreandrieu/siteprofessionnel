@@ -1,81 +1,185 @@
-// Le cookie est limité à la page du TP et sécurisé sur HTTPS.
-const attributs_cookie = "; Path=/iai/tp-cookie/; SameSite=Lax" +
-  (location.protocol === "https:" ? "; Secure" : "");
+"use strict";
 
-// lire uniquement le cookie créé pour ce TP
-function lire_cookie() {
-  var cookies = document.cookie.split(";");
-  for (var i = 0; i < cookies.length; i++) {
-    var cookie = cookies[i].trim();
-    if (cookie.indexOf("snt_nombre_visites=") === 0) {
-      return cookie.substring("snt_nombre_visites=".length);
+// Les trois cookies sont réservés au TP et à ses sous-pages.
+const noms_cookies = ["snt_nombre_visites", "snt_nombre_secret", "snt_preference"];
+const accueil = "/iai/tp-cookie/";
+const attributs_cookie = "; Path=" + accueil + "; SameSite=Lax" +
+    (location.protocol === "https:" ? "; Secure" : "");
+const element = id => document.getElementById(id);
+const page = document.body.dataset.page;
+
+// Ces hypothèses sont volontairement fictives : aucune évaluation psychologique.
+const destinations = {
+    montagne: {
+        nom: "la montagne",
+        profil: "plutôt introverti",
+        raison: "Règle fictive : choisir la montagne est interprété comme une préférence pour le calme."
+    },
+    ville: {
+        nom: "une grande ville",
+        profil: "plutôt extraverti",
+        raison: "Règle fictive : choisir la ville est interprété comme une préférence pour l'animation."
     }
-  }
-  return null;
+};
+
+function lire_cookie(nom) {
+    const prefixe = nom + "=";
+    const cookie = document.cookie.split(";").map(c => c.trim())
+        .find(c => c.startsWith(prefixe));
+    return cookie === undefined ? null : cookie.slice(prefixe.length);
 }
 
-// afficher la valeur réellement enregistrée dans le navigateur
+function ecrire_cookie(nom, valeur) {
+    document.cookie = nom + "=" + valeur + "; Max-Age=86400" + attributs_cookie;
+    if (lire_cookie(nom) !== String(valeur)) {
+        throw new Error("Le navigateur n'a pas conservé le cookie. Vérifiez ses réglages.");
+    }
+}
+
+function effacer_cookie(nom) {
+    document.cookie = nom + "=; Max-Age=0" + attributs_cookie;
+}
+
+function secret_valide() {
+    const valeur = lire_cookie("snt_nombre_secret");
+    return valeur !== null && /^\d+$/.test(valeur) &&
+        Number(valeur) >= 1 && Number(valeur) <= 1000;
+}
+
+function preference_valide() {
+    const valeur = lire_cookie("snt_preference");
+    return valeur === "montagne" || valeur === "ville" ? valeur : null;
+}
+
+function incrementer_compteur() {
+    const valeur = Number(lire_cookie("snt_nombre_visites"));
+    const nombre = Number.isSafeInteger(valeur) && valeur >= 0
+        && valeur < Number.MAX_SAFE_INTEGER ? valeur : 0;
+    ecrire_cookie("snt_nombre_visites", nombre + 1);
+}
+
+function afficher_section(nom) {
+    document.querySelectorAll(".etape").forEach(section => {
+        section.hidden = section.id !== nom;
+    });
+}
+
+function afficher_accueil() {
+    if (!secret_valide()) {
+        afficher_section("avant");
+        return;
+    }
+    const nombre = lire_cookie("snt_nombre_secret");
+    const choix = preference_valide();
+    if (choix === null) {
+        element("nombre_retrouve").textContent = nombre;
+        afficher_section("revelation");
+        return;
+    }
+    const destination = destinations[choix];
+    element("bilan_nombre").textContent = nombre;
+    element("bilan_preference").textContent = destination.nom;
+    element("bilan_compteur").textContent = lire_cookie("snt_nombre_visites") ?? "non disponible";
+    element("bilan_inference").textContent = destination.profil;
+    element("bilan_raison").textContent = destination.raison;
+    const image = element("bilan_image");
+    image.src = image.dataset[choix];
+    image.alt = choix === "montagne" ? "Paysage de montagne" : "Grande ville";
+    afficher_section("bilan");
+}
+
 function afficher() {
-  var valeur = lire_cookie();
-  document.getElementById("demarrer").hidden = valeur !== null;
-  document.getElementById("recharger").hidden = valeur === null;
-  document.getElementById("nombre").textContent = valeur === null ? "0" : valeur;
-  document.getElementById("contenu").textContent =
-    valeur === null ? "(aucun cookie de démonstration)" : "snt_nombre_visites=" + valeur;
+    if (page === "accueil") {
+        afficher_accueil();
+    } else if (page === "choix") {
+        afficher_section(secret_valide() ? "etape_choix" : "reprendre");
+    } else if (page === "observer") {
+        if (!secret_valide() || preference_valide() === null) {
+            const nombre_present = secret_valide();
+            element("reprendre_texte").textContent = nombre_present
+                ? "Choisissez d'abord votre destination de vacances."
+                : "Choisissez d'abord un nombre.";
+            element("reprendre_lien").href = nombre_present ? accueil + "choix/" : accueil;
+            afficher_section("reprendre");
+            return;
+        }
+        // Lire le contenu réel des seuls cookies du TP.
+        const contenu = noms_cookies.map(nom => [nom, lire_cookie(nom)])
+            .filter(([, valeur]) => valeur !== null)
+            .map(([nom, valeur]) => nom + "=" + valeur).join("\n");
+        element("contenu").textContent = contenu || "(aucun cookie de démonstration)";
+        afficher_section("etape_observer");
+    }
 }
 
-function initialiser(demarrage = false) {
-  if (location.protocol === "file:") {
-    document.getElementById("etat").textContent =
-      "Ouvrez cette page depuis un serveur web (http://127.0.0.1:8000), pas directement depuis le fichier.";
-    return;
-  }
-
-  try {
-    // retrouver le compteur, ou partir de zéro
-    var ancienne_valeur = lire_cookie();
-    if (ancienne_valeur === null && !demarrage) {
-      afficher();
-      return;
+function executer(action) {
+    try {
+        element("etat").textContent = "";
+        action();
+    } catch (erreur) {
+        element("etat").textContent = erreur.message || "Les cookies ne sont pas accessibles.";
     }
-    var nombre_visites = parseInt(ancienne_valeur, 10) || 0;
-
-    // mémoriser le compteur augmenté, pour une durée d'un jour
-    nombre_visites = nombre_visites + 1;
-    document.cookie = "snt_nombre_visites=" + nombre_visites +
-      "; Max-Age=86400" + attributs_cookie;
-
-    afficher();
-    document.getElementById("etat").textContent = "";
-
-    if (lire_cookie() !== String(nombre_visites)) {
-      document.getElementById("etat").textContent =
-        "Le navigateur n'a pas conservé le cookie. Vérifiez ses réglages.";
-    }
-  } catch (erreur) {
-    document.getElementById("etat").textContent =
-      "Le navigateur ne permet pas l'accès aux cookies sur cette page.";
-  }
 }
 
-document.getElementById("demarrer").onclick = function () {
-  initialiser(true);
-};
+if (page === "accueil") {
+    element("formulaire_nombre").addEventListener("submit", evenement => {
+        evenement.preventDefault();
+        const nombre = element("nombre_secret").valueAsNumber;
+        if (!Number.isInteger(nombre) || nombre < 1 || nombre > 1000) return;
+        executer(() => {
+            // Si une ancienne partie a expiré en partie, repartir de zéro.
+            effacer_cookie("snt_preference");
+            effacer_cookie("snt_nombre_visites");
+            ecrire_cookie("snt_nombre_secret", nombre);
+            incrementer_compteur();
+            afficher_section("attente");
+            element("titre_attente").focus();
+        });
+    });
+} else if (page === "choix") {
+    document.querySelectorAll("[data-choix]").forEach(bouton => {
+        bouton.addEventListener("click", () => executer(() => {
+            if (!secret_valide()) {
+                afficher();
+                return;
+            }
+            const choix = bouton.dataset.choix;
+            if (choix !== "montagne" && choix !== "ville") return;
+            ecrire_cookie("snt_preference", choix);
+            location.assign(accueil + "observer/");
+        }));
+    });
+}
 
-document.getElementById("recharger").onclick = function () {
-  location.reload();
-};
-
-document.getElementById("effacer").onclick = function () {
-  try {
-    // une durée nulle supprime le cookie
-    document.cookie = "snt_nombre_visites=; Max-Age=0" + attributs_cookie;
+element("effacer").addEventListener("click", () => executer(() => {
+    noms_cookies.forEach(effacer_cookie);
+    if (noms_cookies.some(nom => lire_cookie(nom) !== null)) {
+        throw new Error("Certains cookies du TP n'ont pas pu être effacés.");
+    }
+    if (page !== "accueil") {
+        location.replace(accueil + "?efface=1");
+        return;
+    }
+    element("nombre_secret").value = "";
     afficher();
-    document.getElementById("etat").textContent =
-      lire_cookie() === null ? "Cookie effacé. Vous pouvez démarrer une nouvelle expérience." : "Le cookie n'a pas pu être effacé.";
-  } catch (erreur) {
-    document.getElementById("etat").textContent = "Les cookies ne sont pas accessibles.";
-  }
-};
+    element("etat").textContent = "Les cookies du TP ont été effacés.";
+}));
 
-initialiser();
+// Aucun cookie créé lors d'une simple première visite.
+// Seule une visite réelle de l'accueil incrémente un compteur déjà démarré.
+executer(() => {
+    if (page === "accueil" && secret_valide()) incrementer_compteur();
+    afficher();
+    if (page === "accueil" && new URLSearchParams(location.search).get("efface") === "1") {
+        if (noms_cookies.every(nom => lire_cookie(nom) === null)) {
+            element("etat").textContent = "Les cookies du TP ont été effacés.";
+        }
+        // Retirer le paramètre de confirmation sans recharger.
+        history.replaceState(null, "", accueil);
+    }
+});
+
+// En revenant via l'historique, relire les cookies plutôt que garder un ancien écran.
+window.addEventListener("pageshow", evenement => {
+    if (evenement.persisted) executer(afficher);
+});

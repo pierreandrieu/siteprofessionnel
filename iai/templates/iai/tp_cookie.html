@@ -1,32 +1,66 @@
+{% extends "iai/tp_cookie_base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="fr">
-    <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Un cookie à la loupe</title>
-        <link rel="stylesheet" href="{% static 'iai/tp_cookie.css' %}">
-        <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
-    </head>
-    <body>
-        <main>
-            <h1>Un cookie à la loupe</h1>
-            <div class="compteur">
-                <span id="nombre">—</span>
-                Nombre de chargements mémorisés
-            </div>
-
-            <h2>Contenu du cookie</h2>
-            <pre id="contenu">—</pre>
-
-            <p><small>Ce cookie pédagogique mémorise uniquement le nombre de chargements de cette page.
-              Il expire 24 h après sa dernière mise à jour. Vous pouvez le supprimer à tout moment.</small></p>
-            <button id="demarrer" type="button">Démarrer l’expérience</button>
-            <button id="recharger" type="button" hidden>Recharger la page</button>
-            <button id="effacer" type="button" class="secondaire">Effacer le cookie</button>
-            <p id="etat" role="status"></p>
-        </main>
-
-        <script src="{% static 'iai/tp_cookie.js' %}" defer></script>
-    </body>
-</html>
+{% block titre %}Un cookie à la loupe{% endblock %}
+{% block page %}accueil{% endblock %}
+{% block contenu %}
+<section id="avant" class="etape" hidden>
+    <p class="etape-numero">Étape 1 sur 3</p>
+    <h2>Choisissez un nombre</h2>
+    <p>Entrez un nombre entier entre 1 et 1 000, puis validez.</p>
+    <form id="formulaire_nombre">
+        <label for="nombre_secret">Votre nombre</label>
+        <div class="ligne">
+            <input id="nombre_secret" type="number" min="1" max="1000" step="1" required
+                   autocomplete="off" inputmode="numeric">
+            <button type="submit">Valider</button>
+        </div>
+    </form>
+</section>
+<section id="attente" class="etape" hidden>
+    <p class="etape-numero">Étape 1 sur 3</p>
+    <h2 id="titre_attente" tabindex="-1">Le site s'en souviendra-t-il ?</h2>
+    <ol class="consignes">
+        <li>Fermez cet onglet.</li>
+        <li>Ouvrez à nouveau cette même adresse dans votre navigateur.</li>
+    </ol>
+    <p class="note">Vous pouvez retrouver l'adresse en scannant à nouveau le QR code
+        ou en utilisant l'historique du navigateur.</p>
+</section>
+<section id="revelation" class="etape" hidden>
+    <p class="etape-numero">Étape 1 sur 3</p>
+    <h2>Votre nombre a été retrouvé !</h2>
+    <p>Vous aviez choisi :</p>
+    <div id="nombre_retrouve" class="nombre-revele"></div>
+    <a class="bouton" href="/iai/tp-cookie/choix/">Passer à l'étape 2 →</a>
+</section>
+<section id="bilan" class="etape" hidden>
+    <p class="etape-numero">Expérience terminée</p>
+    <h2>Ce que le site sait de vous</h2>
+    <dl class="bilan-traces">
+        <div>
+            <dt>Traces déclarées</dt>
+            <dd>Le nombre que vous avez choisi : <strong id="bilan_nombre"></strong>.</dd>
+            <dd class="bilan-image">
+                <img id="bilan_image" width="104" height="70" alt=""
+                     data-montagne="{% static 'iai/illustrations/tp_montagne.webp' %}"
+                     data-ville="{% static 'iai/illustrations/tp_ville.webp' %}">
+                <span>Vos vacances préférées : <strong id="bilan_preference"></strong>.</span>
+            </dd>
+        </div>
+        <div>
+            <dt>Trace enregistrée</dt>
+            <dd>Nombre de chargements de cette page mémorisés : <strong id="bilan_compteur"></strong>.</dd>
+        </div>
+        <div>
+            <dt>Trace déduite</dt>
+            <dd>Profil supposé par notre programme : <strong id="bilan_inference"></strong>.</dd>
+            <dd id="bilan_raison" class="note"></dd>
+        </div>
+    </dl>
+    <p class="attention-inference">Ce profil est le résultat d'une règle fictive et simpliste,
+        et non d'un test psychologique. Un choix de vacances ne permet pas de déterminer
+        la personnalité de quelqu'un. La déduction est calculée à partir du choix mémorisé ;
+        elle n'est pas enregistrée dans un cookie.</p>
+    <a class="lien-action" href="/iai/tp-cookie/observer/">Revoir le contenu des cookies</a>
+</section>
+{% endblock %}

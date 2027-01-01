@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block titre %}Un cookie à la loupe{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'iai/tp_experiences.css' %}">
+    <link rel="stylesheet" href="{% static 'iai/tp_cookie_parcours.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <script src="{% static 'iai/tp_cookie.js' %}" defer></script>
+</head>
+<body class="tp-cookie" data-page="{% block page %}{% endblock %}">
+<main>
+    <header class="titre-tp">
+        <h1>Un cookie à la loupe</h1>
+    </header>
+    {% block contenu %}{% endblock %}
+    <noscript><p>Activez JavaScript pour réaliser cette expérience.</p></noscript>
+    <p id="etat" role="status"></p>
+    <aside class="gestion-cookies" aria-label="Gestion des cookies de démonstration">
+        <h2>À propos des cookies du TP</h2>
+        <p>Cette expérience mémorise uniquement un nombre, un choix d'image
+            et un compteur de chargements. Les cookies expirent 24 h
+            après leur dernière mise à jour. Ne saisissez aucune information personnelle.
+            Vous pouvez les supprimer à tout moment.</p>
+        <button id="effacer" type="button" class="secondaire">Effacer les cookies du TP</button>
+    </aside>
+</main>
+</body>
+</html>

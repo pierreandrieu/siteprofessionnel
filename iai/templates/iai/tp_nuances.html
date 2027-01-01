@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Deux états ou dix ?</title>
+    <link rel="stylesheet" href="{% static 'iai/tp_experiences.css' %}">
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <script src="{% static 'iai/tp_nuances.js' %}" defer></script>
+</head>
+<body class="tp-nuances">
+<main>
+    <h1>Deux états ou dix ?</h1>
+    <section id="parametres">
+        <p>Dans un circuit numérique, deux plages de tension électrique peuvent
+            représenter les valeurs 0 et 1. Pour comprendre l'intérêt de ces
+            deux états, comparez votre capacité à reconnaître deux niveaux
+            de gris, puis dix niveaux de gris.</p>
+        <p>Avant chaque série, observez l'échelle de référence. Identifiez
+            ensuite chaque nuance sans cette échelle. Vos scores seront
+            affichés à la fin.</p>
+        <form id="formulaire_parametres" class="rubrique">
+            <h2>Nombre de questions</h2>
+            <div class="ligne parametres-ligne">
+                <div>
+                    <label for="nb_binaire">Deux états</label>
+                    <input type="number" id="nb_binaire" min="1" max="100" step="1" value="10" required>
+                </div>
+                <div>
+                    <label for="nb_decimal">Dix états</label>
+                    <input type="number" id="nb_decimal" min="1" max="100" step="1" value="20" required>
+                </div>
+            </div>
+            <div class="ligne actions">
+                <button type="submit">Commencer</button>
+                <a id="lien_parametres" href="?binaire=10&amp;decimal=20">Lien avec ces paramètres</a>
+            </div>
+        </form>
+        <p class="note">Les nuances constituent une analogie visuelle : un circuit
+            ne lit pas réellement des niveaux de gris. Les résultats ne sont
+            ni envoyés ni enregistrés.</p>
+    </section>
+    <section id="introduction" hidden>
+        <h2 id="titre_etape"></h2>
+        <div id="echelle" class="echelle" aria-label="Échelle des nuances de référence"></div>
+        <button id="lancer" type="button">Lancer la série</button>
+    </section>
+    <section id="question" hidden>
+        <h2 id="progression" tabindex="-1"></h2>
+        <p id="libelle_question">Quelle est cette nuance ?</p>
+        <div id="nuance" class="nuance" role="img" aria-label="Nuance de gris à identifier"></div>
+        <div id="reponses" class="reponses" aria-label="Valeurs possibles"></div>
+    </section>
+    <section id="bilan" hidden>
+        <h2 tabindex="-1" id="titre_bilan">Vos résultats</h2>
+        <div class="bilan-grille">
+            <div>
+                <h3>Deux états</h3>
+                <p id="score_binaire" class="score"></p>
+                <div class="barre"><div id="barre_binaire"></div></div>
+            </div>
+            <div>
+                <h3>Dix états</h3>
+                <p id="score_decimal" class="score"></p>
+                <div class="barre"><div id="barre_decimal"></div></div>
+            </div>
+        </div>
+        <p class="note">Comparez les deux scores.</p>
+        <button id="recommencer" type="button" class="secondaire">Recommencer</button>
+    </section>
+    <noscript>Activez JavaScript pour réaliser cette expérience.</noscript>
+</main>
+</body>
+</html>

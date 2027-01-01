@@ -1,0 +1,107 @@
+/* Le parcours cookie reste indépendant de la présentation du quiz de nuances. */
+.tp-cookie main {
+    max-width: 700px;
+    margin: 34px auto;
+    padding: 28px 34px;
+}
+.titre-tp {
+    border-bottom: 1px solid var(--trait);
+    margin-bottom: 24px;
+    padding-bottom: 10px;
+}
+.titre-tp h1 { font-size: 1rem; color: var(--secondaire); margin: 0; }
+.etape-numero {
+    font-size: .83rem;
+    color: var(--accent);
+    font-weight: 650;
+    margin: 0 0 .4rem;
+}
+.etape h2 {
+    font-size: clamp(1.35rem, 3.5vw, 1.65rem);
+    line-height: 1.25;
+    margin-bottom: .85rem;
+    color: #242d38;
+}
+.etape > p { max-width: 58ch; }
+.etape form { margin-top: 1.2rem; }
+.etape .bouton { margin-top: .5rem; }
+.consignes { padding-left: 1.3rem; margin-bottom: .8rem; }
+.consignes li { margin-bottom: .45rem; }
+.nombre-revele {
+    font-size: 2.4rem;
+    line-height: 1.15;
+    font-weight: 750;
+    margin: .5rem 0 1.1rem;
+    font-variant-numeric: tabular-nums;
+}
+.destinations {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 1.1rem 0;
+}
+button.destination {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    background: white;
+    color: #242d38;
+    border: 1px solid #aeb8bf;
+    overflow: hidden;
+    border-radius: 6px;
+    font-weight: 600;
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+}
+.destination img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+}
+.destination span {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    text-align: center;
+    padding: .5rem;
+}
+button.destination:hover {
+    background: #e8f0f3;
+    border-color: var(--accent);
+    color: var(--accent);
+}
+.bilan-traces { margin: 1.1rem 0; }
+.bilan-traces > div { border-top: 1px solid var(--trait); padding: .8rem 0; }
+.bilan-traces dt { font-weight: 650; color: var(--accent); margin-bottom: .35rem; }
+.bilan-traces dd { margin: .3rem 0; }
+.bilan-image { display: flex; align-items: center; gap: .75rem; }
+.bilan-image img { border-radius: 4px; flex: 0 0 auto; object-fit: cover; }
+.attention-inference { font-size: .88rem; border-left: 3px solid #b48237; padding: .25rem .7rem; color: #514638; }
+.gestion-cookies {
+    background: #f3f5f6;
+    border: 1px solid #dce1e5;
+    border-radius: 5px;
+    padding: 12px 14px;
+    margin-top: 32px;
+    font-size: .84rem;
+    color: var(--secondaire);
+}
+.gestion-cookies h2 { font-size: .86rem; margin: 0 0 .35rem; color: #3c4651; }
+.gestion-cookies p { margin: 0 0 .65rem; }
+.gestion-cookies button {
+    background: white;
+    color: #4a5159;
+    border-color: #9cabb2;
+    min-height: 34px;
+    font-size: .82rem;
+}
+.gestion-cookies button:hover { background: #e8ecef; }
+@media (max-width: 540px) {
+    .tp-cookie main { margin: 0; min-height: 100vh; padding: 20px 17px; }
+    .destinations { gap: 8px; }
+    .destination span { min-height: 56px; padding: .35rem; font-size: .85rem; }
+    .gestion-cookies { margin-top: 28px; }
+}

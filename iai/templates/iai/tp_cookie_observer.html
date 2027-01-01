@@ -1,0 +1,18 @@
+{% extends "iai/tp_cookie_base.html" %}
+{% block titre %}Observer les cookies{% endblock %}
+{% block page %}observer{% endblock %}
+{% block contenu %}
+<section id="etape_observer" class="etape" hidden>
+    <p class="etape-numero">Étape 3 sur 3</p>
+    <h2>Observez les données mémorisées</h2>
+    <p>Voici le contenu réel des cookies de cette expérience dans votre navigateur.</p>
+    <pre id="contenu">—</pre>
+    <p>Repérez le nombre et la destination que vous avez choisis.</p>
+    <a class="bouton" href="/iai/tp-cookie/">Retour à l'accueil et bilan →</a>
+</section>
+<section id="reprendre" class="etape" hidden>
+    <h2>Votre expérience n'est pas terminée</h2>
+    <p id="reprendre_texte"></p>
+    <a id="reprendre_lien" class="bouton" href="/iai/tp-cookie/">Reprendre l'expérience</a>
+</section>
+{% endblock %}

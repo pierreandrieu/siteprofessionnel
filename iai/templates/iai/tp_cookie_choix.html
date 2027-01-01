@@ -1,0 +1,28 @@
+{% extends "iai/tp_cookie_base.html" %}
+{% load static %}
+{% block titre %}Choix des vacances{% endblock %}
+{% block page %}choix{% endblock %}
+{% block contenu %}
+<section id="etape_choix" class="etape" hidden>
+    <p class="etape-numero">Étape 2 sur 3</p>
+    <h2>Quelles vacances préférez-vous ?</h2>
+    <p>Sélectionnez une image pour passer à l'étape suivante.</p>
+    <div class="destinations">
+        <button type="button" class="destination" data-choix="montagne">
+            <img src="{% static 'iai/illustrations/tp_montagne.webp' %}" width="360" height="240"
+                 alt="Paysage de montagne en été">
+            <span>À la montagne</span>
+        </button>
+        <button type="button" class="destination" data-choix="ville">
+            <img src="{% static 'iai/illustrations/tp_ville.webp' %}" width="360" height="240"
+                 alt="Grande ville avec des gratte-ciel">
+            <span>Dans une grande ville</span>
+        </button>
+    </div>
+</section>
+<section id="reprendre" class="etape" hidden>
+    <h2>Votre expérience n'a pas encore commencé</h2>
+    <p>Commencez par choisir un nombre.</p>
+    <a class="bouton" href="/iai/tp-cookie/">Revenir à l'étape 1</a>
+</section>
+{% endblock %}
